@@ -7,6 +7,8 @@ TARGET="$CLAUDE_DIR/claude-status-bar.sh"
 SETTINGS="$CLAUDE_DIR/settings.json"
 
 rm -f "$TARGET" && echo "✓ removed $TARGET"
+rm -f "$CLAUDE_DIR/claude-credit.sh" && echo "✓ removed $CLAUDE_DIR/claude-credit.sh"
+rm -f "$CLAUDE_DIR/credit-budget.json" 2>/dev/null && echo "✓ removed extra-credit ledger" || true
 
 if [ -f "$SETTINGS" ]; then
   SETTINGS="$SETTINGS" python3 <<'PY'

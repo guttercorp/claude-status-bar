@@ -38,6 +38,7 @@ When you get close to a rate limit (where extra usage starts costing you), the b
 - **Real rate-limit budget** — 5-hour and 7-day window usage, color-coded, with a countdown to the binding window's reset.
 - **Overage warning** — a two-stage flag (`⚡ LIMITE` at 95%, `⚡ CREDITO EXTRA` at 99%) tells you *before* and *when* you start spending pay-as-you-go credit.
 - **Real session cost** — Claude Code's own estimate, not a fabricated one.
+- **Optional extra-credit meter** — anchor your pay-as-you-go balance once, then watch it count down in real time (only while in overage), with burn rate and ETA. See below.
 - **Graceful fallback** — works on pay-as-you-go API (no `rate_limits`) and degrades cleanly when fields are missing.
 - **Zero dependencies** beyond `bash` + `python3` (both preinstalled on macOS/Linux).
 
@@ -140,6 +141,38 @@ WARN_THRESHOLD    = 95.0   # ⚡ LIMITE flag
 ```
 
 Color thresholds live in `color_pct()` (rate limits) and the `pct` ladder (context dot). The whole script is ~120 lines and self-contained.
+
+## Extra-credit meter (optional)
+
+When you exhaust your plan's rate limit, Claude Code keeps working by drawing on pre-purchased **pay-as-you-go credit**, billed at standard API rates. Your real balance is only visible in the [Console](https://console.anthropic.com) web UI — [there is no API for it](https://github.com/anthropics/claude-code/issues/47574). This meter gives you a real-time countdown anyway.
+
+Anchor the balance you read in the Console once:
+
+```bash
+claude-credit set 200        # "$200 of extra credit remaining right now"
+```
+
+From then on the status line shows `extra $200` and **counts it down only while you're in overage** (rate limit ≥99%), using Claude Code's own `cost.total_cost_usd`. Because that figure already reflects the real model and effort level — and extra usage bills at the same API rates — the countdown matches your actual spend automatically, across every model and effort mode:
+
+```
+extra $164 ↓$4.1/h ~40h                    # remaining · burn rate · ETA to zero
+extra $8 ↓$5.0/h ~1h                       # turns yellow then red as it runs low
+⚡ EXTRA ESAURITO → claude-credit topup     # hit zero
+```
+
+When you recharge in the Console, mirror it here in the same moment:
+
+```bash
+claude-credit topup 200      # add $200 to the remaining balance
+claude-credit status         # remaining / spent / burn rate
+claude-credit off            # disable the meter
+```
+
+**It's an estimate**, sampled at each refresh, not a Console-exact figure — re-sync anytime with `claude-credit set <real-balance>`. The meter is opt-in: with no balance set, the status line is unchanged. Amounts are in USD (the Console's unit). Add an alias so the command is on your `PATH`:
+
+```bash
+alias claude-credit='~/.claude/claude-credit.sh'
+```
 
 ## Uninstall
 

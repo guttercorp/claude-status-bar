@@ -24,6 +24,16 @@ fi
 chmod +x "$TARGET"
 echo "✓ installed $TARGET"
 
+# 1b. Install the claude-credit helper (extra-credit meter control).
+CREDIT_TARGET="$CLAUDE_DIR/claude-credit.sh"
+if [ -n "$SRC_DIR" ] && [ -f "$SRC_DIR/claude-credit.sh" ]; then
+  cp "$SRC_DIR/claude-credit.sh" "$CREDIT_TARGET"
+else
+  curl -fsSL "$REPO_RAW/claude-credit.sh" -o "$CREDIT_TARGET"
+fi
+chmod +x "$CREDIT_TARGET"
+echo "✓ installed $CREDIT_TARGET"
+
 # 2. Wire statusLine into settings.json, preserving every other key.
 TARGET="$TARGET" SETTINGS="$SETTINGS" python3 <<'PY'
 import json, os
@@ -46,3 +56,8 @@ PY
 
 echo
 echo "Done. Open Claude Code — the bar appears at the bottom within ~15s (no restart needed)."
+echo
+echo "Optional — extra-credit meter. Add an alias to your shell rc:"
+echo "    alias claude-credit='$CREDIT_TARGET'"
+echo "Then anchor the balance you read in the Console once:"
+echo "    claude-credit set <balance>"
